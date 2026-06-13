@@ -30,13 +30,13 @@ def sample_true_dynamics(state_dim,
                          transient=0.0,
                          y0=None):
     # If no initial conditions are provided, sample from standard normal
-    # Esto no anda
     if y0 is None:
         y0 = np.random.randn(state_dim)
 
-    # Drop transient if needed
+    # Drop transient if needed. The rhs is vectorized over a batch dimension,
+    # so reshape to (1, state_dim) for the solve and squeeze back to (state_dim,).
     if transient:
-        y0 = rk4_solver(rhs, y0, transient, dt)
+        y0 = rk4_solver(rhs, y0.reshape(1, -1), transient, dt).squeeze()
 
     # Generate data
     initial_conditions = []
@@ -58,9 +58,7 @@ def generate_true_dynamics(state_dim,
                          rhs,
                          tau,
                          num_int_times,
-                         dt,
-                         transient=0.0,
-                         y0=None):
+                         dt):
     # Generate data
     initial_conditions = []
     final_states = []
@@ -80,9 +78,7 @@ def generate_true_dynamics(state_dim,
 def load_loaders(NODE,
                  true_rhs,
                  num_train_samples=100,
-                 num_valid_samples=10,
-                 transient=0.0,
-                 y0=None):
+                 num_valid_samples=10):
     try:
         train_loader = torch.load('data/train_loader.pt')
         val_loader = torch.load('data/val_loader.pt')
@@ -91,9 +87,7 @@ def load_loaders(NODE,
                                              true_rhs,
                                              NODE.tau,
                                              num_train_samples,
-                                             NODE.dt,
-                                             transient=transient,
-                                             y0=y0)
+                                             NODE.dt)
         train_loader = DataLoader(train_dataset, batch_size=NODE.batch_size)
         torch.save(train_loader, 'data/train_loader.pt')
 
@@ -101,9 +95,7 @@ def load_loaders(NODE,
                                            true_rhs,
                                            NODE.tau,
                                            num_valid_samples,
-                                           NODE.dt,
-                                           transient=transient,
-                                           y0=y0)
+                                           NODE.dt)
         val_loader = DataLoader(val_dataset, batch_size=NODE.batch_size)
         torch.save(val_loader, 'data/val_loader.pt')
 
