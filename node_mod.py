@@ -1,3 +1,4 @@
+import os
 import torch
 import torch.nn as nn
 import lightning as pl
@@ -78,13 +79,17 @@ class NODE(pl.LightningModule):
 # --------------------------------
 
 class MyLogger(pl.Callback):
+    def __init__(self, log_dir='.'):
+        super().__init__()
+        self.log_dir = log_dir
+
     def on_train_epoch_end(self, trainer, pl_module):
         # Custom logging logic
         train_loss = trainer.callback_metrics["train_loss"]
-        with open('loss_train.csv', 'a') as f:
+        with open(os.path.join(self.log_dir, 'loss_train.csv'), 'a') as f:
             f.write(f'{trainer.current_epoch}, {train_loss.item()}\n')
 
         val_loss = trainer.callback_metrics["valid_loss"]
-        with open('loss_valid.csv', 'a') as f:
+        with open(os.path.join(self.log_dir, 'loss_valid.csv'), 'a') as f:
             f.write(f'{trainer.current_epoch}, {val_loss.item()}\n')
 

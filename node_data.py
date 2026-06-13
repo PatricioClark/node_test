@@ -1,5 +1,4 @@
-import torch
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import Dataset
 import numpy as np
 
 from node_mod import rk4_solver
@@ -74,29 +73,3 @@ def generate_true_dynamics(state_dim,
     final_states = np.array(final_states).astype(np.float32)
     dataset = ODEDataset(initial_conditions, final_states)
     return dataset
-
-def load_loaders(NODE,
-                 true_rhs,
-                 num_train_samples=100,
-                 num_valid_samples=10):
-    try:
-        train_loader = torch.load('data/train_loader.pt')
-        val_loader = torch.load('data/val_loader.pt')
-    except FileNotFoundError:
-        train_dataset = generate_true_dynamics(NODE.state_dim,
-                                             true_rhs,
-                                             NODE.tau,
-                                             num_train_samples,
-                                             NODE.dt)
-        train_loader = DataLoader(train_dataset, batch_size=NODE.batch_size)
-        torch.save(train_loader, 'data/train_loader.pt')
-
-        val_dataset = generate_true_dynamics(NODE.state_dim,
-                                           true_rhs,
-                                           NODE.tau,
-                                           num_valid_samples,
-                                           NODE.dt)
-        val_loader = DataLoader(val_dataset, batch_size=NODE.batch_size)
-        torch.save(val_loader, 'data/val_loader.pt')
-
-    return train_loader, val_loader
