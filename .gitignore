@@ -1,0 +1,15 @@
+# Virtual environment
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Training artifacts
+ckpt/
+data/
+loss_train.csv
+loss_valid.csv
+
+# SLURM output
+error.out
